@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YT Intelligence Tool by Safi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a3d;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --red: #f87171;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  .auth-screen {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; padding: 2rem;
+    background: radial-gradient(ellipse at 50% 0%, #1a1040 0%, var(--bg) 70%);
+  }
+  .auth-logo {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 16px; display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin-bottom: 2rem;
+    box-shadow: 0 0 40px rgba(108,99,255,0.3);
+  }
+  .auth-title {
+    font-size: 2.2rem; font-weight: 800;
+    background: linear-gradient(135deg, #fff 40%, var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem; text-align: center;
+  }
+  .auth-sub { color: var(--muted); font-size: 1rem; margin-bottom: 3rem; text-align: center; }
+  .auth-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 460px;
+  }
+  .auth-features { list-style: none; margin-bottom: 2rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .auth-features li { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; color: var(--muted); }
+  .auth-features li span.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+  .btn-google {
+    width: 100%; padding: 1rem;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    border: none; border-radius: 12px; color: white;
+    font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+  }
+  .btn-google:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(108,99,255,0.4); }
+
+  .info-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.75rem; text-align: center; font-style: italic; }
+
+  .app { display: none; min-height: 100vh; }
+  .app.visible { display: block; }
+
+  .topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 1rem; }
+  .logo-small {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .app-name { font-weight: 700; font-size: 1rem; }
+  .channel-info { display: flex; align-items: center; gap: 0.5rem; }
+  .channel-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; overflow: hidden;
+  }
+  .channel-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .channel-name-text { font-size: 0.9rem; font-weight: 500; }
+  .btn-signout {
+    padding: 0.5rem 1rem; background: transparent; border: 1px solid var(--border);
+    border-radius: 8px; color: var(--muted); font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-signout:hover { border-color: var(--red); color: var(--red); }
+
+  .mode-tabs {
+    display: flex; gap: 0.5rem; padding: 1.5rem 2rem 0;
+    border-bottom: 1px solid var(--border); background: var(--surface);
+  }
+  .mode-tab {
+    padding: 0.75rem 1.5rem; background: transparent; border: none;
+    border-bottom: 2px solid transparent; color: var(--muted);
+    font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.2s;
+    font-family: 'Inter', sans-serif; margin-bottom: -1px;
+  }
+  .mode-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .mode-tab:hover:not(.active) { color: var(--text); }
+
+  .content { padding: 2rem; max-width: 1200px; margin: 0 auto; }
+  .mode-panel { display: none; }
+  .mode-panel.active { display: block; }
+
+  .controls-row { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+  .date-group {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 0.5rem 1rem;
+  }
+  .date-group label { font-size: 0.8rem; color: var(--muted); }
+  .date-input {
+    background: transparent; border: none; color: var(--text);
+    font-size: 0.85rem; outline: none; font-family: 'Inter', sans-serif; cursor: pointer;
+  }
+  .btn-primary {
+    padding: 0.65rem 1.5rem;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    border: none; border-radius: 10px; color: white;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108,99,255,0.4); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .btn-secondary {
+    padding: 0.65rem 1.25rem; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 0.85rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.25rem; transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--accent); }
+  .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+  .stat-value {
+    font-size: 1.7rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--text), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.25rem; }
+
+  .videos-list { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+  .video-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.25rem;
+    display: grid; grid-template-columns: 140px 1fr auto;
+    gap: 1.25rem; align-items: center; transition: border-color 0.2s;
+  }
+  .video-card.selected { border-color: var(--accent); background: rgba(108,99,255,0.05); }
+  .video-thumb { width: 140px; height: 79px; border-radius: 8px; object-fit: cover; background: var(--surface2); }
+  .video-info { min-width: 0; }
+  .video-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .video-meta { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .video-meta span { font-size: 0.75rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .video-meta span strong { color: var(--text); font-weight: 600; }
+  .video-select-btn {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border);
+    background: transparent; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; transition: all 0.2s; flex-shrink: 0; color: white; font-size: 14px;
+  }
+  .video-select-btn.selected { background: var(--accent); border-color: var(--accent); }
+
+  .export-section { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; margin-top: 1.5rem; }
+  .export-title { font-size: 0.85rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; }
+  .export-btns { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .btn-export {
+    padding: 0.65rem 1.25rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-export.json { background: rgba(108,99,255,0.15); border: 1px solid var(--accent); color: var(--accent); }
+  .btn-export.json:hover { background: rgba(108,99,255,0.25); }
+  .btn-export.html { background: rgba(255,101,132,0.1); border: 1px solid var(--accent2); color: var(--accent2); }
+  .btn-export.html:hover { background: rgba(255,101,132,0.2); }
+  .btn-export.copy { background: rgba(74,222,128,0.1); border: 1px solid var(--success); color: var(--success); }
+  .btn-export.copy:hover { background: rgba(74,222,128,0.2); }
+
+  .loading { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem; gap: 1rem; }
+  .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: var(--muted); font-size: 0.9rem; }
+
+  .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+
+  .status-bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 1rem; font-size: 0.85rem; }
+  .status-bar.info { background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.3); color: #a5b4fc; }
+  .status-bar.success { background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3); color: var(--success); }
+  .status-bar.error { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.3); color: var(--red); }
+
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .section-title { font-size: 1rem; font-weight: 700; }
+  .badge { background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 0.2rem 0.75rem; font-size: 0.75rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+  .tag { display: inline-block; padding: 0.2rem 0.6rem; background: var(--surface2); border-radius: 6px; font-size: 0.72rem; color: var(--muted); margin: 0.15rem; font-family: 'JetBrains Mono', monospace; }
+  .transcript-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted); max-height: 120px; overflow-y: auto; line-height: 1.6; margin-top: 0.5rem; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Popup overlay for OAuth */
+  .popup-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 1000;
+    align-items: center; justify-content: center;
+  }
+  .popup-overlay.visible { display: flex; }
+  .popup-box {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2rem; max-width: 420px; width: 90%; text-align: center;
+  }
+  .popup-box h3 { font-size: 1.1rem; margin-bottom: 0.75rem; }
+  .popup-box p { color: var(--muted); font-size: 0.85rem; margin-bottom: 1.5rem; line-height: 1.6; }
+  .popup-btns { display: flex; gap: 0.75rem; justify-content: center; }
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-logo">📊</div>
+  <h1 class="auth-title">YT Intelligence Tool</h1>
+  <p class="auth-sub">Pull real YouTube Studio data into any LLM</p>
+
+  <div class="auth-card">
+    <ul class="auth-features">
+      <li><span class="dot"></span>Full channel analytics — exact YT Studio data</li>
+      <li><span class="dot"></span>Auto transcript detection from your videos</li>
+      <li><span class="dot"></span>Pick specific videos for deep analysis</li>
+      <li><span class="dot"></span>Export as JSON or HTML — paste into any LLM</li>
+      <li><span class="dot"></span>Up to 5 channels support</li>
+    </ul>
+
+    <button class="btn-google" onclick="startAuth()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Connect with Google
+    </button>
+
+    <p class="info-note">Opens a popup — allow popups in your browser if blocked.</p>
+    <p class="info-note">Your data stays local. Nothing stored on any server.</p>
+  </div>
+</div>
+
+<!-- POPUP WAITING OVERLAY -->
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup-box">
+    <h3>🔐 Google Login Opened</h3>
+    <p>A Google login window has opened. Complete the login there.<br><br>If you don't see it, check if your browser blocked the popup — click "Allow" in the address bar.</p>
+    <div class="popup-btns">
+      <button class="btn-secondary" onclick="cancelAuth()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="mainApp">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-small">📊</div>
+      <span class="app-name">YT Intelligence</span>
+    </div>
+    <div class="channel-info">
+      <div class="channel-avatar" id="channelAvatar">?</div>
+      <span class="channel-name-text" id="channelNameDisplay">Loading...</span>
+    </div>
+    <button class="btn-signout" onclick="signOut()">Sign Out</button>
+  </div>
+
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="switchMode('full', this)">📦 Full Dump</button>
+    <button class="mode-tab" onclick="switchMode('analytics', this)">📈 Analytics Only</button>
+    <button class="mode-tab" onclick="switchMode('picker', this)">🎯 Pick Videos</button>
+  </div>
+
+  <div class="content">
+
+    <!-- MODE 1: FULL DUMP -->
+    <div class="mode-panel active" id="mode-full">
+      <div class="controls-row">
+        <div class="date-group">
+          <label>From</label>
+          <input type="date" class="date-input" id="fullFrom">
+        </div>
+        <div class="date-group">
+          <label>To</label>
+          <input type="date" class="date-input" id="fullTo">
+        </div>
+        <button class="btn-primary" onclick="loadFullDump()" id="btnFullDump">Pull All Data</button>
+      </div>
+      <div id="fullDumpContent">
+        <div class="empty-state">
+          <div class="icon">📦</div>
+          <p>Click "Pull All Data" to fetch everything — titles, thumbnails, transcripts, and analytics.</p>
+        </div>
+      </div>
+      <div id="fullExport" style="display:none;">
+        <div class="export-section">
+          <div class="export-title">Export for LLM</div>
+          <div class="export-btns">
+            <button class="btn-export json" onclick="exportJSON('full')">⬇ Download JSON</button>
+            <button class="btn-export html" onclick="exportHTML('full')">⬇ Download HTML Report</button>
+            <button class="btn-export copy" onclick="copyForLLM('full')">📋 Copy for LLM</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE 2: ANALYTICS ONLY -->
+    <div class="mode-panel" id="mode-analytics">
+      <div class="controls-row">
+        <div class="date-group">
+          <label>From</label>
+          <input type="date" class="date-input" id="analyticsFrom">
+        </div>
+        <div class="date-group">
+          <label>To</label>
+          <input type="date" class="date-input" id="analyticsTo">
+        </div>
+        <button class="btn-primary" onclick="loadAnalytics()" id="btnAnalytics">Pull Analytics</button>
+      </div>
+      <div id="analyticsContent">
+        <div class="empty-state">
+          <div class="icon">📈</div>
+          <p>Click "Pull Analytics" to get all channel metrics — views, watch time, CTR, revenue, and more.</p>
+        </div>
+      </div>
+      <div id="analyticsExport" style="display:none;">
+        <div class="export-section">
+          <div class="export-title">Export for LLM</div>
+          <div class="export-btns">
+            <button class="btn-export json" onclick="exportJSON('analytics')">⬇ Download JSON</button>
+            <button class="btn-export html" onclick="exportHTML('analytics')">⬇ Download HTML Report</button>
+            <button class="btn-export copy" onclick="copyForLLM('analytics')">📋 Copy for LLM</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE 3: VIDEO PICKER -->
+    <div class="mode-panel" id="mode-picker">
+      <div class="controls-row">
+        <button class="btn-primary" onclick="loadVideoList()" id="btnLoadVideos">Load My Videos</button>
+        <button class="btn-secondary" id="btnFetchSelected" onclick="fetchSelectedVideos()" style="display:none;">
+          Fetch Selected (<span id="selectedCount">0</span>)
+        </button>
+      </div>
+      <div id="pickerContent">
+        <div class="empty-state">
+          <div class="icon">🎯</div>
+          <p>Load your videos, select the ones you want, then fetch detailed data for just those videos.</p>
+        </div>
+      </div>
+      <div id="pickerExport" style="display:none;">
+        <div class="export-section">
+          <div class="export-title">Export Selected Videos</div>
+          <div class="export-btns">
+            <button class="btn-export json" onclick="exportJSON('picker')">⬇ Download JSON</button>
+            <button class="btn-export html" onclick="exportHTML('picker')">⬇ Download HTML Report</button>
+            <button class="btn-export copy" onclick="copyForLLM('picker')">📋 Copy for LLM</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const CLIENT_ID = '1032013937622-3n7vpo098lghjvis0tf34dpkgjfi0pmj.apps.googleusercontent.com';
+const SCOPES = 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly';
+
+let accessToken = null;
+let channelData = null;
+let allVideosData = [];
+let selectedVideoIds = new Set();
+let exportData = { full: null, analytics: null, picker: null };
+let authPopup = null;
+let authCheckInterval = null;
+
+function setDefaultDates() {
+  const today = new Date();
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(today.getDate() - 30);
+  const fmt = d => d.toISOString().split('T')[0];
+  ['fullFrom','analyticsFrom'].forEach(id => { const el = document.getElementById(id); if(el) el.value = fmt(thirtyDaysAgo); });
+  ['fullTo','analyticsTo'].forEach(id => { const el = document.getElementById(id); if(el) el.value = fmt(today); });
+}
+setDefaultDates();
+
+// ============ AUTH VIA POPUP ============
+function startAuth() {
+  const params = new URLSearchParams({
+    client_id: CLIENT_ID,
+    redirect_uri: 'https://accounts.google.com/o/oauth2/approval/v2/approvalnativeapp',
+    response_type: 'token',
+    scope: SCOPES,
+    include_granted_scopes: 'true'
+  });
+
+  // Use postMessage-friendly redirect
+  const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?` + new URLSearchParams({
+    client_id: CLIENT_ID,
+    redirect_uri: window.location.href.split('?')[0].split('#')[0],
+    response_type: 'token',
+    scope: SCOPES,
+    include_granted_scopes: 'true',
+    prompt: 'select_account'
+  });
+
+  const width = 500, height = 600;
+  const left = window.screenX + (window.outerWidth - width) / 2;
+  const top = window.screenY + (window.outerHeight - height) / 2;
+
+  authPopup = window.open(authUrl, 'googleAuth', `width=${width},height=${height},left=${left},top=${top}`);
+
+  if (!authPopup || authPopup.closed) {
+    alert('Popup blocked! Please allow popups for this page in your browser, then try again.');
+    return;
+  }
+
+  document.getElementById('popupOverlay').classList.add('visible');
+
+  // Poll the popup for the token in URL hash
+  authCheckInterval = setInterval(() => {
+    try {
+      if (authPopup.closed) {
+        clearInterval(authCheckInterval);
+        document.getElementById('popupOverlay').classList.remove('visible');
+        return;
+      }
+      const hash = authPopup.location.hash;
+      if (hash && hash.includes('access_token')) {
+        const tokenParams = new URLSearchParams(hash.substring(1));
+        const token = tokenParams.get('access_token');
+        if (token) {
+          accessToken = token;
+          authPopup.close();
+          clearInterval(authCheckInterval);
+          document.getElementById('popupOverlay').classList.remove('visible');
+          initApp();
+        }
+      }
+    } catch(e) {
+      // Cross-origin — still waiting for redirect back
+    }
+  }, 500);
+}
+
+function cancelAuth() {
+  if (authPopup) authPopup.close();
+  clearInterval(authCheckInterval);
+  document.getElementById('popupOverlay').classList.remove('visible');
+}
+
+function signOut() {
+  accessToken = null; channelData = null; allVideosData = []; selectedVideoIds.clear();
+  exportData = { full: null, analytics: null, picker: null };
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('mainApp').classList.remove('visible');
+}
+
+async function initApp() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('mainApp').classList.add('visible');
+  await loadChannelInfo();
+}
+
+// ============ API HELPERS ============
+async function ytApi(endpoint, params = {}) {
+  params.access_token = accessToken;
+  const url = `https://www.googleapis.com/youtube/v3/${endpoint}?${new URLSearchParams(params)}`;
+  const res = await fetch(url);
+  if (!res.ok) { const err = await res.json(); throw new Error(err.error?.message || `API error ${res.status}`); }
+  return res.json();
+}
+
+async function ytAnalyticsApi(params = {}) {
+  params.access_token = accessToken;
+  const url = `https://youtubeanalytics.googleapis.com/v2/reports?${new URLSearchParams(params)}`;
+  const res = await fetch(url);
+  if (!res.ok) { const err = await res.json(); throw new Error(err.error?.message || `Analytics error ${res.status}`); }
+  return res.json();
+}
+
+function fmtNum(n) {
+  if (!n && n !== 0) return 'N/A';
+  n = parseFloat(n);
+  if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n/1000).toFixed(1) + 'K';
+  return Math.round(n).toString();
+}
+
+// ============ CHANNEL INFO ============
+async function loadChannelInfo() {
+  try {
+    const data = await ytApi('channels', { part: 'snippet,statistics', mine: true });
+    if (data.items?.[0]) {
+      channelData = data.items[0];
+      const thumb = channelData.snippet.thumbnails?.default?.url;
+      const el = document.getElementById('channelAvatar');
+      if (thumb) { el.innerHTML = `<img src="${thumb}" alt="">`; }
+      else { el.textContent = channelData.snippet.title[0].toUpperCase(); }
+      document.getElementById('channelNameDisplay').textContent = channelData.snippet.title;
+    }
+  } catch(e) { document.getElementById('channelNameDisplay').textContent = 'My Channel'; }
+}
+
+// ============ MODE SWITCH ============
+function switchMode(mode, btn) {
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.mode-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`mode-${mode}`).classList.add('active');
+}
+
+// ============ MODE 1: FULL DUMP ============
+async function loadFullDump() {
+  const btn = document.getElementById('btnFullDump');
+  const from = document.getElementById('fullFrom').value;
+  const to = document.getElementById('fullTo').value;
+  const content = document.getElementById('fullDumpContent');
+
+  btn.disabled = true; btn.textContent = 'Pulling...';
+  content.innerHTML = `<div class="loading"><div class="spinner"></div><p class="loading-text" id="loadMsg">Fetching your videos...</p></div>`;
+
+  try {
+    const videos = await getAllVideos(content);
+    document.getElementById('loadMsg').textContent = 'Fetching channel analytics...';
+
+    let analytics = {};
+    try { analytics = await getChannelAnalytics(from, to); } catch(e) { analytics = { note: 'Analytics API requires YouTube channel to be monetized or have enough data' }; }
+
+    document.getElementById('loadMsg').textContent = 'Checking transcripts...';
+    for (let i = 0; i < Math.min(videos.length, 30); i++) {
+      document.getElementById('loadMsg').textContent = `Checking transcript ${i+1}/${Math.min(videos.length,30)}...`;
+      try { videos[i].transcript = await getTranscriptInfo(videos[i].id); } catch(e) { videos[i].transcript = null; }
+    }
+
+    exportData.full = { channel: channelData?.snippet?.title, channelStats: channelData?.statistics, period: {from,to}, analytics, videos };
+    renderFullDump(exportData.full);
+    document.getElementById('fullExport').style.display = 'block';
+  } catch(e) {
+    content.innerHTML = `<div class="status-bar error">❌ Error: ${e.message}</div>`;
+  }
+
+  btn.disabled = false; btn.textContent = 'Pull All Data';
+}
+
+async function getAllVideos(content) {
+  const videos = [];
+  let pageToken = null;
+  let page = 1;
+
+  do {
+    const params = { part: 'id', forMine: true, type: 'video', maxResults: 50 };
+    if (pageToken) params.pageToken = pageToken;
+    const searchData = await ytApi('search', params);
+
+    const ids = (searchData.items || []).map(i => i.id?.videoId).filter(Boolean);
+    if (ids.length === 0) break;
+
+    if (content && document.getElementById('loadMsg')) {
+      document.getElementById('loadMsg').textContent = `Fetching video details (page ${page})...`;
+    }
+
+    const detail = await ytApi('videos', { part: 'snippet,statistics,contentDetails', id: ids.join(',') });
+    for (const v of (detail.items || [])) {
+      videos.push({
+        id: v.id,
+        title: v.snippet.title,
+        description: (v.snippet.description || '').substring(0, 600),
+        publishedAt: v.snippet.publishedAt,
+        thumbnail: v.snippet.thumbnails?.maxres?.url || v.snippet.thumbnails?.high?.url || v.snippet.thumbnails?.medium?.url,
+        tags: v.snippet.tags || [],
+        duration: v.contentDetails?.duration,
+        views: v.statistics?.viewCount || '0',
+        likes: v.statistics?.likeCount || '0',
+        comments: v.statistics?.commentCount || '0',
+        transcript: null
+      });
+    }
+
+    pageToken = searchData.nextPageToken;
+    page++;
+  } while (pageToken && videos.length < 200);
+
+  return videos;
+}
+
+async function getChannelAnalytics(from, to) {
+  if (!channelData) return {};
+  const metrics = 'views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained,subscribersLost,likes,comments,shares,estimatedRevenue,impressions,impressionClickThroughRate';
+  const data = await ytAnalyticsApi({ ids: `channel==${channelData.id}`, startDate: from, endDate: to, metrics });
+  const result = {};
+  if (data.rows?.[0] && data.columnHeaders) {
+    data.columnHeaders.forEach((h, i) => { result[h.name] = data.rows[0][i]; });
+  }
+  return result;
+}
+
+async function getTranscriptInfo(videoId) {
+  try {
+    const caps = await ytApi('captions', { part: 'snippet', videoId });
+    if (caps.items?.length > 0) {
+      const langs = caps.items.map(c => `${c.snippet.language} (${c.snippet.trackKind})`);
+      return `Captions available: ${langs.join(', ')}`;
+    }
+    return 'No captions found';
+  } catch(e) { return 'Transcript check failed'; }
+}
+
+function renderFullDump(data) {
+  const content = document.getElementById('fullDumpContent');
+  const a = data.analytics;
+  const cs = data.channelStats || {};
+
+  content.innerHTML = `
+    <div class="status-bar success">✅ Pulled ${data.videos.length} videos + channel analytics</div>
+
+    <div class="section-header"><span class="section-title">🏠 Channel Overview</span></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total Subscribers</div><div class="stat-value">${fmtNum(cs.subscriberCount)}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Views</div><div class="stat-value">${fmtNum(cs.viewCount)}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Videos</div><div class="stat-value">${fmtNum(cs.videoCount)}</div></div>
+    </div>
+
+    <div class="section-header"><span class="section-title">📊 Period Analytics (${data.period.from} → ${data.period.to})</span></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Views</div><div class="stat-value">${fmtNum(a.views)}</div></div>
+      <div class="stat-card"><div class="stat-label">Watch Time</div><div class="stat-value">${fmtNum(a.estimatedMinutesWatched)}</div><div class="stat-sub">minutes</div></div>
+      <div class="stat-card"><div class="stat-label">Avg Duration</div><div class="stat-value">${a.averageViewDuration ? Math.floor(a.averageViewDuration/60)+'m' : 'N/A'}</div></div>
+      <div class="stat-card"><div class="stat-label">Avg View %</div><div class="stat-value">${a.averageViewPercentage ? a.averageViewPercentage.toFixed(1)+'%' : 'N/A'}</div></div>
+      <div class="stat-card"><div class="stat-label">CTR</div><div class="stat-value">${a.impressionClickThroughRate ? (a.impressionClickThroughRate*100).toFixed(2)+'%' : 'N/A'}</div></div>
+      <div class="stat-card"><div class="stat-label">Impressions</div><div class="stat-value">${fmtNum(a.impressions)}</div></div>
+      <div class="stat-card"><div class="stat-label">Subs Gained</div><div class="stat-value">${fmtNum(a.subscribersGained)}</div></div>
+      <div class="stat-card"><div class="stat-label">Subs Lost</div><div class="stat-value">${fmtNum(a.subscribersLost)}</div></div>
+      <div class="stat-card"><div class="stat-label">Likes</div><div class="stat-value">${fmtNum(a.likes)}</div></div>
+      <div class="stat-card"><div class="stat-label">Comments</div><div class="stat-value">${fmtNum(a.comments)}</div></div>
+      <div class="stat-card"><div class="stat-label">Shares</div><div class="stat-value">${fmtNum(a.shares)}</div></div>
+      <div class="stat-card"><div class="stat-label">Est. Revenue</div><div class="stat-value">$${a.estimatedRevenue ? parseFloat(a.estimatedRevenue).toFixed(2) : '0'}</div></div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-header">
+      <span class="section-title">🎬 All Videos</span>
+      <span class="badge">${data.videos.length} total</span>
+    </div>
+    <div class="videos-list">
+      ${data.videos.slice(0,15).map(v => `
+        <div class="video-card">
+          <img class="video-thumb" src="${v.thumbnail||''}" onerror="this.style.background='var(--surface2)';this.removeAttribute('src')" alt="">
+          <div class="video-info">
+            <div class="video-title">${v.title}</div>
+            <div class="video-meta">
+              <span><strong>${fmtNum(v.views)}</strong> views</span>
+              <span><strong>${fmtNum(v.likes)}</strong> likes</span>
+              <span><strong>${fmtNum(v.comments)}</strong> comments</span>
+              <span>${new Date(v.publishedAt).toLocaleDateString()}</span>
+            </div>
+            ${v.tags?.length ? `<div style="margin-top:0.4rem">${v.tags.slice(0,6).map(t=>`<span class="tag">${t}</span>`).join('')}</div>` : ''}
+            ${v.transcript ? `<div class="transcript-box">${v.transcript}</div>` : ''}
+          </div>
+        </div>
+      `).join('')}
+      ${data.videos.length > 15 ? `<p style="color:var(--muted);font-size:0.85rem;text-align:center;padding:1rem">+ ${data.videos.length-15} more videos included in export</p>` : ''}
+    </div>
+  `;
+}
+
+// ============ MODE 2: ANALYTICS ONLY ============
+async function loadAnalytics() {
+  const btn = document.getElementById('btnAnalytics');
+  const from = document.getElementById('analyticsFrom').value;
+  const to = document.getElementById('analyticsTo').value;
+  const content = document.getElementById('analyticsContent');
+
+  btn.disabled = true; btn.textContent = 'Pulling...';
+  content.innerHTML = `<div class="loading"><div class="spinner"></div><p class="loading-text">Fetching analytics...</p></div>`;
+
+  try {
+    let analytics = {};
+    try { analytics = await getChannelAnalytics(from, to); } catch(e) { analytics = { note: e.message }; }
+
+    const videos = [];
+    try {
+      const searchData = await ytApi('search', { part: 'id', forMine: true, type: 'video', maxResults: 25, order: 'viewCount' });
+      const ids = (searchData.items||[]).map(i=>i.id?.videoId).filter(Boolean);
+      if (ids.length) {
+        const detail = await ytApi('videos', { part: 'snippet,statistics', id: ids.join(',') });
+        for (const v of (detail.items||[])) {
+          videos.push({ id: v.id, title: v.snippet.title, views: v.statistics?.viewCount||'0', likes: v.statistics?.likeCount||'0', comments: v.statistics?.commentCount||'0', thumbnail: v.snippet.thumbnails?.medium?.url, publishedAt: v.snippet.publishedAt });
+        }
+      }
+    } catch(e) {}
+
+    exportData.analytics = { channel: channelData?.snippet?.title, channelStats: channelData?.statistics, period: {from,to}, analytics, topVideos: videos };
+    renderAnalytics(exportData.analytics);
+    document.getElementById('analyticsExport').style.display = 'block';
+  } catch(e) {
+    content.innerHTML = `<div class="status-bar error">❌ ${e.message}</div>`;
+  }
+
+  btn.disabled = false; btn.textContent = 'Pull Analytics';
+}
+
+function renderAnalytics(data) {
+  const content = document.getElementById('analyticsContent');
+  const a = data.analytics; const cs = data.channelStats || {};
+  content.innerHTML = `
+    <div class="status-bar success">✅ Analytics loaded (${data.period.from} → ${data.period.to})</div>
+    <div class="section-header"><span class="section-title">🏠 Channel Overview</span></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Subscribers</div><div class="stat-value">${fmtNum(cs.subscriberCount)}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Views</div><div class="stat-value">${fmtNum(cs.viewCount)}</div></div>
+      <div class="stat-card"><div class="stat-label">Total Videos</div><div class="stat-value">${fmtNum(cs.videoCount)}</div></div>
+    </div>
+    <div class="section-header"><span class="section-title">📊 Period Metrics</span></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Views</div><div class="stat-value">${fmtNum(a.views)}</div></div>
+      <div class="stat-card"><div class="stat-label">Watch Time</div><div class="stat-value">${fmtNum(a.estimatedMinutesWatched)}</div><div class="stat-sub">minutes</div></div>
+      <div class="stat-card"><div class="stat-label">Avg Duration</div><div class="stat-value">${a.averageViewDuration?Math.floor(a.averageViewDuration/60)+'m '+Math.floor(a.averageViewDuration%60)+'s':'N/A'}</div></div>
+      <div class="stat-card"><div class="stat-label">Avg View %</div><div class="stat-value">${a.averageViewPercentage?a.averageViewPercentage.toFixed(1)+'%':'N/A'}</div></div>
+      <div class="stat-card"><div class="stat-label">CTR</div><div class="stat-value">${a.impressionClickThroughRate?(a.impressionClickThroughRate*100).toFixed(2)+'%':'N/A'}</div></div>
+      <div class="stat-card"><div class="stat-label">Impressions</div><div class="stat-value">${fmtNum(a.impressions)}</div></div>
+      <div class="stat-card"><div class="stat-label">Subs Gained</div><div class="stat-value">${fmtNum(a.subscribersGained)}</div></div>
+      <div class="stat-card"><div class="stat-label">Subs Lost</div><div class="stat-value">${fmtNum(a.subscribersLost)}</div></div>
+      <div class="stat-card"><div class="stat-label">Likes</div><div class="stat-value">${fmtNum(a.likes)}</div></div>
+      <div class="stat-card"><div class="stat-label">Comments</div><div class="stat-value">${fmtNum(a.comments)}</div></div>
+      <div class="stat-card"><div class="stat-label">Shares</div><div class="stat-value">${fmtNum(a.shares)}</div></div>
+      <div class="stat-card"><div class="stat-label">Est. Revenue</div><div class="stat-value">$${a.estimatedRevenue?parseFloat(a.estimatedRevenue).toFixed(2):'0'}</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="section-header"><span class="section-title">🏆 Top Videos by Views</span></div>
+    <div class="videos-list">
+      ${data.topVideos.map((v,i)=>`
+        <div class="video-card">
+          <img class="video-thumb" src="${v.thumbnail||''}" onerror="this.style.background='var(--surface2)';this.removeAttribute('src')" alt="">
+          <div class="video-info">
+            <div class="video-title">#${i+1} ${v.title}</div>
+            <div class="video-meta">
+              <span><strong>${fmtNum(v.views)}</strong> views</span>
+              <span><strong>${fmtNum(v.likes)}</strong> likes</span>
+              <span><strong>${fmtNum(v.comments)}</strong> comments</span>
+              <span>${new Date(v.publishedAt).toLocaleDateString()}</span>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+// ============ MODE 3: VIDEO PICKER ============
+async function loadVideoList() {
+  const btn = document.getElementById('btnLoadVideos');
+  const content = document.getElementById('pickerContent');
+  btn.disabled = true; btn.textContent = 'Loading...';
+  content.innerHTML = `<div class="loading"><div class="spinner"></div><p class="loading-text">Loading your videos...</p></div>`;
+
+  try {
+    allVideosData = [];
+    const searchData = await ytApi('search', { part: 'id', forMine: true, type: 'video', maxResults: 50, order: 'date' });
+    const ids = (searchData.items||[]).map(i=>i.id?.videoId).filter(Boolean);
+
+    if (ids.length) {
+      const detail = await ytApi('videos', { part: 'snippet,statistics', id: ids.join(',') });
+      for (const v of (detail.items||[])) {
+        allVideosData.push({ id: v.id, title: v.snippet.title, views: v.statistics?.viewCount||'0', likes: v.statistics?.likeCount||'0', comments: v.statistics?.commentCount||'0', thumbnail: v.snippet.thumbnails?.medium?.url, publishedAt: v.snippet.publishedAt });
+      }
+    }
+    renderVideoList();
+  } catch(e) {
+    content.innerHTML = `<div class="status-bar error">❌ ${e.message}</div>`;
+  }
+  btn.disabled = false; btn.textContent = 'Reload Videos';
+}
+
+function renderVideoList() {
+  const content = document.getElementById('pickerContent');
+  content.innerHTML = `
+    <div class="status-bar info">💡 Click the circle to select videos. Then click "Fetch Selected".</div>
+    <div class="videos-list">
+      ${allVideosData.map(v=>`
+        <div class="video-card ${selectedVideoIds.has(v.id)?'selected':''}" id="card-${v.id}">
+          <img class="video-thumb" src="${v.thumbnail||''}" onerror="this.style.background='var(--surface2)';this.removeAttribute('src')" alt="">
+          <div class="video-info">
+            <div class="video-title">${v.title}</div>
+            <div class="video-meta">
+              <span><strong>${fmtNum(v.views)}</strong> views</span>
+              <span><strong>${fmtNum(v.likes)}</strong> likes</span>
+              <span>${new Date(v.publishedAt).toLocaleDateString()}</span>
+            </div>
+          </div>
+          <button class="video-select-btn ${selectedVideoIds.has(v.id)?'selected':''}" onclick="toggleVideo('${v.id}')">
+            ${selectedVideoIds.has(v.id)?'✓':''}
+          </button>
+        </div>`).join('')}
+    </div>`;
+  updateSelectedCount();
+}
+
+function toggleVideo(id) {
+  if (selectedVideoIds.has(id)) { selectedVideoIds.delete(id); } else { selectedVideoIds.add(id); }
+  const card = document.getElementById(`card-${id}`);
+  const btn = card.querySelector('.video-select-btn');
+  card.classList.toggle('selected', selectedVideoIds.has(id));
+  btn.classList.toggle('selected', selectedVideoIds.has(id));
+  btn.textContent = selectedVideoIds.has(id) ? '✓' : '';
+  updateSelectedCount();
+}
+
+function updateSelectedCount() {
+  const count = selectedVideoIds.size;
+  document.getElementById('selectedCount').textContent = count;
+  document.getElementById('btnFetchSelected').style.display = count > 0 ? 'block' : 'none';
+}
+
+async function fetchSelectedVideos() {
+  if (selectedVideoIds.size === 0) return;
+  const btn = document.getElementById('btnFetchSelected');
+  btn.disabled = true; btn.textContent = 'Fetching...';
+
+  const selectedVideos = allVideosData.filter(v => selectedVideoIds.has(v.id));
+  for (const v of selectedVideos) {
+    try { v.transcript = await getTranscriptInfo(v.id); } catch(e) { v.transcript = null; }
+  }
+
+  exportData.picker = { channel: channelData?.snippet?.title, selectedVideos };
+  const old = document.getElementById('pickerResults');
+  if (old) old.remove();
+
+  const div = document.createElement('div');
+  div.id = 'pickerResults';
+  div.innerHTML = `
+    <div class="divider"></div>
+    <div class="section-header">
+      <span class="section-title">📋 Selected Videos Data</span>
+      <span class="badge">${selectedVideos.length} videos</span>
+    </div>
+    <div class="videos-list">
+      ${selectedVideos.map(v=>`
+        <div class="video-card selected">
+          <img class="video-thumb" src="${v.thumbnail||''}" onerror="this.style.background='var(--surface2)';this.removeAttribute('src')" alt="">
+          <div class="video-info">
+            <div class="video-title">${v.title}</div>
+            <div class="video-meta">
+              <span><strong>${fmtNum(v.views)}</strong> views</span>
+              <span><strong>${fmtNum(v.likes)}</strong> likes</span>
+              <span><strong>${fmtNum(v.comments)}</strong> comments</span>
+            </div>
+            ${v.transcript?`<div class="transcript-box">${v.transcript}</div>`:''}
+          </div>
+        </div>`).join('')}
+    </div>`;
+
+  document.getElementById('pickerExport').before(div);
+  document.getElementById('pickerExport').style.display = 'block';
+  btn.disabled = false; btn.textContent = `Fetch Selected (${selectedVideoIds.size})`;
+}
+
+// ============ EXPORT ============
+function exportJSON(mode) {
+  const data = exportData[mode]; if (!data) return;
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `yt-intelligence-${mode}-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();
+}
+
+function exportHTML(mode) {
+  const data = exportData[mode]; if (!data) return;
+  const videos = data.videos || data.topVideos || data.selectedVideos || [];
+  const a = data.analytics || {}; const cs = data.channelStats || {};
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>YT Report — ${data.channel}</title>
+<style>body{font-family:system-ui,sans-serif;background:#f5f5f5;color:#111;padding:2rem;max-width:1100px;margin:0 auto}
+h1{color:#6c63ff;margin-bottom:0.25rem}h2{margin-top:2rem;color:#333;border-bottom:2px solid #eee;padding-bottom:0.5rem}
+.stats{display:flex;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+.stat{background:white;border-radius:10px;padding:1rem 1.5rem;box-shadow:0 2px 8px rgba(0,0,0,.08);min-width:130px}
+.stat-label{font-size:.72rem;color:#888;text-transform:uppercase;letter-spacing:.05em}
+.stat-value{font-size:1.6rem;font-weight:800;color:#6c63ff}
+.video{background:white;border-radius:10px;padding:1rem;margin-bottom:1rem;box-shadow:0 2px 8px rgba(0,0,0,.06);display:flex;gap:1rem;align-items:flex-start}
+.video img{width:180px;height:101px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#eee}
+.video-title{font-weight:700;margin-bottom:.5rem}
+.video-meta{font-size:.85rem;color:#555;display:flex;gap:1rem;flex-wrap:wrap}
+.transcript{background:#f8f8f8;border-radius:6px;padding:.75rem;font-size:.8rem;color:#666;margin-top:.5rem;font-family:monospace}
+.tag{display:inline-block;background:#eee;border-radius:4px;padding:.1rem .4rem;font-size:.72rem;margin:.1rem}
+</style></head><body>
+<h1>📊 YT Intelligence Report</h1>
+<p><strong>Channel:</strong> ${data.channel} &nbsp;|&nbsp; <strong>Generated:</strong> ${new Date().toLocaleString()} &nbsp;|&nbsp; <strong>Period:</strong> ${data.period?.from||'N/A'} → ${data.period?.to||'N/A'}</p>
+${Object.keys(cs).length?`<h2>Channel Overview</h2><div class="stats"><div class="stat"><div class="stat-label">Subscribers</div><div class="stat-value">${parseInt(cs.subscriberCount||0).toLocaleString()}</div></div><div class="stat"><div class="stat-label">Total Views</div><div class="stat-value">${parseInt(cs.viewCount||0).toLocaleString()}</div></div><div class="stat"><div class="stat-label">Videos</div><div class="stat-value">${cs.videoCount||0}</div></div></div>`:''}
+${Object.keys(a).length?`<h2>Period Analytics</h2><div class="stats">${Object.entries(a).map(([k,v])=>`<div class="stat"><div class="stat-label">${k}</div><div class="stat-value">${typeof v==='number'?v.toLocaleString():v}</div></div>`).join('')}</div>`:''}
+<h2>Videos (${videos.length})</h2>
+${videos.map(v=>`<div class="video">${v.thumbnail?`<img src="${v.thumbnail}" alt="" onerror="this.style.display='none'">`:''}
+<div><div class="video-title">${v.title}</div>
+<div class="video-meta"><span>👁 ${parseInt(v.views||0).toLocaleString()}</span><span>👍 ${parseInt(v.likes||0).toLocaleString()}</span><span>💬 ${parseInt(v.comments||0).toLocaleString()}</span><span>📅 ${new Date(v.publishedAt).toLocaleDateString()}</span></div>
+${v.tags?.length?`<div style="margin-top:.4rem">${v.tags.slice(0,8).map(t=>`<span class="tag">${t}</span>`).join('')}</div>`:''}
+${v.transcript?`<div class="transcript">${v.transcript}</div>`:''}
+${v.description?`<p style="font-size:.82rem;color:#666;margin-top:.4rem">${v.description}</p>`:''}
+</div></div>`).join('')}
+</body></html>`;
+
+  const el = document.createElement('a');
+  el.href = URL.createObjectURL(new Blob([html], {type:'text/html'}));
+  el.download = `yt-report-${mode}-${new Date().toISOString().split('T')[0]}.html`;
+  el.click();
+}
+
+function copyForLLM(mode) {
+  const data = exportData[mode]; if (!data) return;
+  const videos = data.videos || data.topVideos || data.selectedVideos || [];
+  const a = data.analytics || {}; const cs = data.channelStats || {};
+
+  let text = `=== YOUTUBE CHANNEL INTELLIGENCE REPORT ===\n`;
+  text += `Channel: ${data.channel}\nPeriod: ${data.period?.from||'N/A'} to ${data.period?.to||'N/A'}\nGenerated: ${new Date().toLocaleString()}\n\n`;
+
+  if (Object.keys(cs).length) {
+    text += `=== CHANNEL OVERVIEW ===\n`;
+    text += `Subscribers: ${parseInt(cs.subscriberCount||0).toLocaleString()}\nTotal Views: ${parseInt(cs.viewCount||0).toLocaleString()}\nTotal Videos: ${cs.videoCount||0}\n\n`;
+  }
+
+  if (Object.keys(a).length) {
+    text += `=== PERIOD ANALYTICS ===\n`;
+    Object.entries(a).forEach(([k,v]) => { text += `${k}: ${v}\n`; });
+    text += '\n';
+  }
+
+  text += `=== VIDEOS (${videos.length}) ===\n`;
+  videos.forEach((v,i) => {
+    text += `\n--- Video ${i+1} ---\n`;
+    text += `Title: ${v.title}\nPublished: ${new Date(v.publishedAt).toLocaleDateString()}\nViews: ${parseInt(v.views||0).toLocaleString()}\nLikes: ${parseInt(v.likes||0).toLocaleString()}\nComments: ${parseInt(v.comments||0).toLocaleString()}\n`;
+    if (v.thumbnail) text += `Thumbnail: ${v.thumbnail}\n`;
+    if (v.tags?.length) text += `Tags: ${v.tags.join(', ')}\n`;
+    if (v.description) text += `Description: ${v.description}\n`;
+    if (v.transcript) text += `Transcript: ${v.transcript}\n`;
+  });
+
+  navigator.clipboard.writeText(text).then(() => {
+    document.querySelectorAll('.btn-export.copy').forEach(b => {
+      b.textContent = '✅ Copied!';
+      setTimeout(() => b.textContent = '📋 Copy for LLM', 2000);
+    });
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    alert('Copied to clipboard!');
+  });
+}
+</script>
+</body>
+</html>
